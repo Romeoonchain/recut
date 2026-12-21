@@ -325,9 +325,9 @@ section h2{letter-spacing:-0.05em !important}
 <!-- HERO CLUSTER -->
 <section id="top" style="position: relative; width: 100%; margin: -84px 0 0; background: #0B0B0B; isolation: isolate; overflow: hidden">
 <div class="hero-box" style="position: relative; width: 100%; height: min(100vh, 66vw); min-height: 620px; max-height: 1600px; overflow: hidden">
-<img class="hfade hero-bg" src="assets/2e223f7825cf7a51cbd7c7edaf88411e.webp" alt="Three Renaissance scholars in a candlelit library gather around a laptop bearing the Recut mark" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: 0; transform: translateY(20%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%); will-change: transform">
+<img class="hfade hero-bg" src="assets/e5f2ab92d0f285004772fd72f37d0d50.webp" alt="Three Renaissance scholars in a candlelit library gather around a laptop bearing the Recut mark" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: 0; transform: translateY(20%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%); will-change: transform">
 <h1 class="giant hfade" style="position: absolute; left: 0; right: 0; top: calc(66px + 3%); will-change: transform; z-index: 1; margin: 0; text-align: center; font-size: clamp(140px, 24vw, 400px); font-weight: 800; line-height: 0.8; letter-spacing: -0.06em; color: #FFFFFF; text-shadow: 0 0.04em 0.12em rgba(0,0,0,0.55), 0 0 0.5em rgba(229,20,31,0.25); text-transform: uppercase; white-space: nowrap">Recut<span class="giant-red red-under" aria-hidden="true">Recut</span></h1>
-<img class="hfade hero-fg" src="assets/fb53a84f4de2f2809b040546e8efb2a3.webp" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: 2; pointer-events: none; transform: translateY(20%); will-change: transform">
+<img class="hfade hero-fg" src="assets/df7e72b6712d5c0008785dbd82bcadc7.webp" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: 2; pointer-events: none; transform: translateY(20%); will-change: transform">
 <div class="hero-shade" aria-hidden="true" style="position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,11,0) 80%, rgba(11,11,11,0.85))"></div>
 </div>
 <div class="hero-top" style="position: absolute; left: 0; right: 0; bottom: 118px; z-index: 5; display: flex; justify-content: center; padding: 0 28px; pointer-events: none">
@@ -627,10 +627,10 @@ const prep=(v)=>{ if(v.dataset.kp) return; v.dataset.kp='1'; v.muted=true; v.def
 v.addEventListener('ended',()=>{ try{ v.currentTime=0; v.play().catch(()=>{}); }catch(e){} });
 v.addEventListener('pause',()=>{ if(!document.hidden && !v.dataset.far) setTimeout(()=>{ if(v.paused && !v.dataset.far) v.play().catch(()=>{}); },150); });
 v.addEventListener('stalled',()=>{ if(!v.dataset.far) setTimeout(()=>{ if(v.paused||v.readyState<3) v.play().catch(()=>{}); },400); }); };
-const kick=()=>{ for(const v of vids()){ prep(v);
-  if(near(v)){ if(v.dataset.far){ delete v.dataset.far; } if(v.preload!=='auto') v.preload='auto'; if(v.paused && !document.hidden) v.play().catch(()=>{}); }
-  else if(!v.paused){ v.dataset.far='1'; v.pause(); } } };
-for(const v of vids()){ if(!near(v)) v.preload='metadata'; }
+const kick=()=>{ for(const v of vids()){ prep(v); if(v.dataset.far) delete v.dataset.far;
+  if(near(v) && v.preload!=='auto'){ v.preload='auto'; v.dataset.ld='1'; }
+  if(v.paused && !document.hidden && (v.dataset.ld || near(v))) v.play().catch(()=>{}); } };
+for(const v of vids()){ if(near(v)) v.dataset.ld='1'; else v.preload='metadata'; }
 kick(); setInterval(kick,1200);
 document.addEventListener('visibilitychange',kick); window.addEventListener('focus',kick); window.addEventListener('scroll',()=>{ if(!kick.t){ kick.t=setTimeout(()=>{kick.t=0;kick();},150);} },{passive:true});
 ['pointerdown','touchstart','keydown'].forEach((e)=>window.addEventListener(e,kick,{passive:true}));})();
@@ -671,7 +671,7 @@ const hTop = wTop + 0.5 * fm;
 const mTop = hTop - HEAD * mH;
 const mLeft = 0.5 * W - 0.47 * mW;
 box.style.height = Math.round(desk ? Math.max(620, mTop + mH * 0.86 + 150) : mTop + mH * 0.97) + 'px';
-const htp = document.querySelector('.hero-top'); if (htp) htp.style.marginTop = desk ? '' : Math.round(-0.165 * mH) + 'px';
+const htp = document.querySelector('.hero-top'); if (htp) htp.style.marginTop = desk ? '' : Math.round(-0.095 * mH) + 'px';
 [bgI, fgI].forEach((el) => {
 el.style.left = mLeft.toFixed(1) + 'px'; el.style.top = mTop.toFixed(1) + 'px';
 el.style.width = mW.toFixed(1) + 'px'; el.style.height = mH.toFixed(1) + 'px';
