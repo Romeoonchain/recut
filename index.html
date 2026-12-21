@@ -659,7 +659,7 @@ const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:tru
 if(!gl){ stripsCurtain(); return; }
 box.insertBefore(cv,box.querySelector('.wc-val'));
 const P={L:box.querySelector('.wc-l'),R:box.querySelector('.wc-r')}, V=box.querySelector('.wc-val');
-for(const k in P){ const d=P[k]; d.style.pointerEvents='auto'; d.style.touchAction='pan-y'; d.style.cursor='grab'; d.style.transform='none'; d.style.width='0px'; d.style.boxShadow=(k==='L'?'18px':'-18px')+' 0 40px rgba(0,0,0,.5)'; }
+for(const k in P){ const d=P[k]; d.style.pointerEvents='auto'; d.style.touchAction='pan-y'; d.style.cursor='grab'; d.style.transform='none'; d.style.width='0px'; d.style.boxShadow='none'; d.style.background='transparent'; }
 const VS='attribute vec2 p;attribute vec2 q;attribute vec3 l;uniform vec2 res;varying vec2 vq;varying vec3 vl;void main(){vq=q;vl=l;gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}';
 const FS='precision mediump float;varying vec2 vq;varying vec3 vl;'+
 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
@@ -680,7 +680,7 @@ let C,R,F,data,W0,H,VW,dpr,nIdx,X,Z;
 const SX=12,SY=10,RX=56,RY=40;
 const mk=()=>({sh:new Float32Array(SX*SY),sv:new Float32Array(SX*SY),sf:new Float32Array(SX*SY),rh:new Float32Array(RX*RY),rv:new Float32Array(RX*RY)});
 const field={L:mk(),R:mk()};
-const setup=()=>{ const m=innerWidth<760; C=m?64:110; R=m?48:70; F=m?3:4;
+const setup=()=>{ const m=innerWidth<760; C=m?64:110; R=m?48:70; F=Math.max(3,Math.min(5,Math.round(innerWidth/380)));
  VW=box.clientWidth||innerWidth; H=box.clientHeight||innerHeight; W0=VW*0.51; dpr=Math.min(1.5,devicePixelRatio||1);
  cv.width=Math.round(VW*dpr); cv.height=Math.round(H*dpr); gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(uR,VW,H);
  data=new Float32Array(2*C*R*7); X=new Float32Array(C*R); Z=new Float32Array(C*R);
@@ -731,7 +731,7 @@ const build=(s,o)=>{ const f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-R
    data[k+4]=0.34+0.78*Math.max(0,Nx*LX+Ny*LY+Nz*LZ); data[k+5]=Math.pow(1-Nz,1.25)*0.7;
    data[k+6]=(0.68+0.32*(Math.sin(6.2832*F*u)*0.5+0.5))*(i>=C-2?0.85:1)*(1-0.22*v*v); } } };
 const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+=dt/1000;
- const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=Math.max(0,Math.min(1,(vh*0.9-r.top)/(vh*0.9)));
+ const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=Math.max(0,Math.min(1,(vh*0.35-r.top)/(vh*0.75)));
  const onScreen=r.top<vh && r.bottom>0;
  const tg=still?1:ease(sp); cur+=(tg-cur)*(1-Math.pow(0.9,k));
  for(const s of ['L','R']){
