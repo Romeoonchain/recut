@@ -255,16 +255,6 @@ p.lede::first-letter{font-size:1.9em;line-height:0;margin-right:1px}
 .idx a span:last-child{font-family:'Instrument Serif',Georgia,serif;font-weight:400;opacity:.8}
 @media (max-width: 760px){.hs{display:none !important}}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01s !important;animation-iteration-count:1 !important}}
-.wcur{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:6;pointer-events:none}
-.wc{position:absolute;top:0;bottom:0;width:51%;pointer-events:none;overflow:visible}
-.wc-l{left:0}
-.wc-r{right:0;transform:scaleX(-1)}
-.wc b{position:absolute;top:-2%;left:0;height:104%;pointer-events:auto;cursor:grab;touch-action:pan-y;background:#2a0306 url(assets/3ae1b9517d20bf015e85ee10007fd65e.jpg) no-repeat;transform-origin:50% 0;will-change:transform;backface-visibility:hidden}
-.wc b s{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.18) 22%,rgba(255,225,225,.10) 52%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.5) 100%)}
-.wc b.edge{box-shadow:14px 0 30px rgba(0,0,0,.55)}
-.wc.grab b{cursor:grabbing}
-.wcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.wc-val{position:absolute;left:0;right:0;top:0;height:12vh;background:linear-gradient(#140103,rgba(20,1,3,0));pointer-events:none;transition:opacity .6s ease}
 video{background:#0b0b0b;object-fit:cover}
 h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 @media (max-width:760px){
@@ -365,7 +355,6 @@ section h2{letter-spacing:-0.05em !important}
 
 <!-- FEATURE: RAENEST CENTER -->
 <section id="work" style="background: #0B0B0B; color: #FFFFFF; position: relative; isolation: isolate; overflow: clip">
-<div class="wcur" aria-hidden="true"><div class="wc wc-l"></div><div class="wc wc-r"></div><div class="wc-val"></div></div>
 <div aria-hidden="true" style="position: absolute; z-index: -1; left: 50%; top: 30%; width: 1100px; height: 1100px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(229,20,31,0.16), rgba(229,20,31,0) 60%)"></div>
 <div style="max-width: 1200px; margin: 0 auto; padding: 170px 24px 0">
 <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px">
@@ -608,157 +597,6 @@ this.startHero();
 try { this.startExtras(); } catch (e) {}
 }
 startExtras() {
-const stripsCurtain=()=>{const sec=document.getElementById('work'); const box=sec&&sec.querySelector('.wcur'); if(!box) return;
-const P={L:box.querySelector('.wc-l'), R:box.querySelector('.wc-r')}, V=box.querySelector('.wc-val');
-const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const N=()=> innerWidth<760?10:16;
-let n=0, W=0, H=0, sw=0, strips={L:[],R:[]};
-const build=()=>{ n=N(); W=P.L.offsetWidth||innerWidth*0.51; H=box.offsetHeight||innerHeight; sw=W/n;
- const sc=Math.max(W/1100,H*1.04/1800), bw=1100*sc, bh=1800*sc, ox=(bw-W)/2, oy=(bh-H*1.04)/2;
- for(const k of ['L','R']){ P[k].innerHTML=''; strips[k]=[];
-  for(let i=0;i<n;i++){ const b=document.createElement('b'), sh=document.createElement('s'); b.appendChild(sh);
-   b.style.width=(sw+1).toFixed(1)+'px'; b.style.zIndex=String(i+1);
-   b.style.backgroundSize=bw.toFixed(0)+'px '+bh.toFixed(0)+'px';
-   b.style.backgroundPosition=(-(i*sw)-ox).toFixed(1)+'px '+(-oy).toFixed(1)+'px';
-   if(i===n-1) b.classList.add('edge');
-   P[k].appendChild(b); strips[k].push({b,sh}); } } };
-build(); let rz=0; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(build,150);},{passive:true});
-let sp=0, cur=0, pull={L:0,R:0}, vel={L:0,R:0}, amp=0.5, last=0, t=0, drag=null, lastY=scrollY, mx=0;
-const REST=()=> innerWidth<760?0.06:(innerWidth<1100?0.07:0.085);
-const ease=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+=dt/1000;
- const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=Math.max(0,Math.min(1,(vh*0.9-r.top)/(vh*0.9)));
- const tgt=still?1:ease(sp); cur+=(tgt-cur)*(1-Math.pow(0.88,k));
- const dy=scrollY-lastY; lastY=scrollY; amp=Math.min(3.2,amp+Math.abs(dy)*0.012);
- amp+= (0.45-amp)*(1-Math.pow(0.965,k));
- const restFrac=REST()*innerWidth/W;
- for(const s of ['L','R']){
-  if(!drag||drag.side!==s){ vel[s]+=(-pull[s])*0.07*k; vel[s]*=Math.pow(0.84,k); pull[s]+=vel[s]*k; }
-  const ext=Math.max(sw/W, Math.min(1,(1-(1-restFrac)*cur)+pull[s]));           // how much of the panel it covers
-  const span=Math.max(0,(ext*W-sw)/(n-1));                                         // spacing between folds
-  const sq=1-Math.min(1,span/sw);                                                  // 0 = flat, 1 = fully gathered
-  const arr=strips[s];
-  for(let i=0;i<n;i++){ const f=i/(n-1);
-   const wave=Math.sin(t*1.9-i*0.62+(s==='R'?1.3:0))*amp*(0.35+0.65*f);
-   const lift=sq*f*f*(innerWidth<760?10:22);                                       // the gathered edge tucks up a little
-   arr[i].b.style.transform='translate3d('+(i*span).toFixed(2)+'px,'+(-lift).toFixed(1)+'px,0) skewX('+(wave*(0.4+sq*0.6)).toFixed(3)+'deg) scaleY('+(1-sq*0.012*f).toFixed(4)+')';
-   arr[i].sh.style.opacity=(0.18+0.82*sq).toFixed(3); } }
- V.style.opacity=String(1-cur*0.85);
- requestAnimationFrame(tick); };
-const down=(side)=>(e)=>{ if(e.target.tagName!=='B') return; drag={side,x:e.clientX,p0:pull[side],lx:e.clientX}; P[side].classList.add('grab'); amp=Math.max(amp,1.4); try{e.target.setPointerCapture(e.pointerId);}catch(_){} };
-P.L.addEventListener('pointerdown',down('L')); P.R.addEventListener('pointerdown',down('R'));
-addEventListener('pointermove',(e)=>{ const nx=e.clientX/(innerWidth||1); amp=Math.min(3.2,amp+Math.abs(nx-mx)*6); mx=nx;
- if(drag){ const dx=(e.clientX-drag.x)/W; pull[drag.side]=Math.max(-0.15,Math.min(0.8,drag.p0+(drag.side==='L'?dx:-dx))); amp=Math.min(3.2,amp+Math.abs(e.clientX-drag.lx)*0.02); drag.lx=e.clientX; } },{passive:true});
-const up=()=>{ if(!drag) return; P[drag.side].classList.remove('grab'); vel[drag.side]=0; amp=Math.max(amp,2); drag=null; };
-addEventListener('pointerup',up); addEventListener('pointercancel',up);
-requestAnimationFrame(tick);
-};
-(()=>{const sec=document.getElementById('work'); const box=sec&&sec.querySelector('.wcur'); if(!box) return;
-const cv=document.createElement('canvas'); cv.className='wcv';
-const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
-if(!gl){ stripsCurtain(); return; }
-box.insertBefore(cv,box.querySelector('.wc-val'));
-const P={L:box.querySelector('.wc-l'),R:box.querySelector('.wc-r')}, V=box.querySelector('.wc-val');
-for(const k in P){ const d=P[k]; d.style.pointerEvents='auto'; d.style.touchAction='pan-y'; d.style.cursor='grab'; d.style.transform='none'; d.style.width='0px'; d.style.boxShadow='none'; d.style.background='transparent'; }
-const VS='attribute vec2 p;attribute vec2 q;attribute vec3 l;uniform vec2 res;varying vec2 vq;varying vec3 vl;void main(){vq=q;vl=l;gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}';
-const FS='precision mediump float;varying vec2 vq;varying vec3 vl;'+
-'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
-'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
-'float fb(vec2 p){float s=0.,a=.5;for(int k=0;k<4;k++){s+=a*n(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return s;}'+
-'void main(){vec2 p=vq;float c=fb(p/vec2(46.,64.));float d=n(p/vec2(9.,12.)+c*3.)*.6+n(p/vec2(4.,5.))*.4;float g=h(floor(p*1.3));'+
-'float crush=smoothstep(.2,.95,c*.8+d*.3);'+
-'vec3 base=mix(vec3(.24,.012,.025),vec3(.48,.035,.055),crush)*(.97+.03*g);'+
-'float sh=vl.y*(.55+.6*crush);'+
-'vec3 col=base*vl.x+vec3(.95,.32,.34)*sh;col*=vl.z;gl_FragColor=vec4(col,1.);}';
-const shd=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;};
-let pr; try{ pr=gl.createProgram(); gl.attachShader(pr,shd(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,shd(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw 0; }catch(e){ cv.remove(); for(const k in P){P[k].removeAttribute('style');} stripsCurtain(); return; }
-gl.useProgram(pr);
-const aP=gl.getAttribLocation(pr,'p'), aQ=gl.getAttribLocation(pr,'q'), aL=gl.getAttribLocation(pr,'l'), uR=gl.getUniformLocation(pr,'res');
-const buf=gl.createBuffer(), ibuf=gl.createBuffer();
-let C,R,F,data,W0,H,VW,dpr,nIdx,X,Z;
-// two fields per side: a slow sideways swing for the free edge, and fine ripples you can touch anywhere
-const SX=12,SY=10,RX=56,RY=40;
-const mk=()=>({sh:new Float32Array(SX*SY),sv:new Float32Array(SX*SY),sf:new Float32Array(SX*SY),rh:new Float32Array(RX*RY),rv:new Float32Array(RX*RY)});
-const field={L:mk(),R:mk()};
-const setup=()=>{ const m=innerWidth<760; C=m?64:110; R=m?48:70; F=Math.max(3,Math.min(5,Math.round(innerWidth/380)));
- VW=box.clientWidth||innerWidth; H=box.clientHeight||innerHeight; W0=VW*0.51; dpr=Math.min(1.5,devicePixelRatio||1);
- cv.width=Math.round(VW*dpr); cv.height=Math.round(H*dpr); gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(uR,VW,H);
- data=new Float32Array(2*C*R*7); X=new Float32Array(C*R); Z=new Float32Array(C*R);
- const idx=[]; for(let s=0;s<2;s++){const o=s*C*R; for(let j=0;j<R-1;j++)for(let i=0;i<C-1;i++){const a=o+j*C+i; idx.push(a,a+1,a+C,a+1,a+C+1,a+C);} }
- nIdx=idx.length; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
- gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
- gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,2,gl.FLOAT,false,28,0);
- gl.enableVertexAttribArray(aQ); gl.vertexAttribPointer(aQ,2,gl.FLOAT,false,28,8);
- gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL,3,gl.FLOAT,false,28,16); };
-setup(); let rz=0; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(setup,120);},{passive:true});
-const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let AR=new Float32Array(400),scy=0,lastSY=scrollY,acc={L:0,R:0},sp=0,cur=0,last=0,t=0,drag=null,pull={L:0,R:0},pv={L:0,R:0},ext={L:0,R:0},pm=null;
-const REST=()=> innerWidth<480?0.05:(innerWidth<760?0.06:(innerWidth<1100?0.09:0.115));
-const ease=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-const ripple=(s,u,v,amt,rad)=>{ const f=field[s], gx=u*(RX-1), gy=v*(RY-1), r=rad;
- for(let j=Math.max(1,Math.floor(gy-r*2));j<=Math.min(RY-1,Math.ceil(gy+r*2));j++) for(let i=Math.max(1,Math.floor(gx-r*2));i<=Math.min(RX-1,Math.ceil(gx+r*2));i++){
-  const d=((i-gx)*(i-gx)+(j-gy)*(j-gy))/(r*r); if(d<4) f.rv[j*RX+i]+=amt*Math.exp(-d); } };
-const swingPush=(s,u,v,fx)=>{ const f=field[s], gx=u*(SX-1), gy=v*(SY-1);
- for(let j=0;j<SY;j++)for(let i=0;i<SX;i++){ const d=((i-gx)*(i-gx)+(j-gy)*(j-gy))/9; if(d<5) f.sf[j*SX+i]+=fx*Math.exp(-d); } };
-const step=(s,k)=>{ const f=field[s];
- { const h=f.sh,v=f.sv,F2=f.sf; for(let j=0;j<SY;j++){ const vv=j/(SY-1), pin=Math.pow(vv,1.3);
-   for(let i=0;i<SX;i++){ const q=j*SX+i, uu=i/(SX-1);
-    const l=i>0?h[q-1]:0, r=i<SX-1?h[q+1]:h[q], u=j>0?h[q-SX]:0, d=j<SY-1?h[q+SX]:h[q];
-    const gust=Math.max(0,Math.sin(t*0.4+(s==='R'?1.9:0))*Math.sin(t*0.16+0.7));
-    const air=(gust*0.16+Math.sin(t*0.8-vv*2.0+(s==='R'?2:0))*0.035)*pin*uu;
-    v[q]+=((l+r+u+d-4*h[q])*0.18-h[q]*0.014+F2[q]*pin*uu+air)*k; v[q]*=Math.pow(0.968,k); F2[q]=0; } }
-   for(let q=0;q<h.length;q++){ h[q]+=v[q]*k; if(h[q]>W0*0.5)h[q]=W0*0.5; if(h[q]<-W0*0.25)h[q]=-W0*0.25; } }
- { const h=f.rh,v=f.rv; for(let j=1;j<RY;j++)for(let i=1;i<RX;i++){ const q=j*RX+i;
-    const r=i<RX-1?h[q+1]:h[q], d=j<RY-1?h[q+RX]:h[q];
-    v[q]+=((h[q-1]+r+h[q-RX]+d-4*h[q])*0.26-h[q]*0.006)*k; v[q]*=Math.pow(0.982,k); }
-   for(let q=0;q<h.length;q++){ h[q]+=v[q]*k; if(h[q]>28)h[q]=28; else if(h[q]<-28)h[q]=-28; } } };
-const samp=(a,NX,NY,u,v)=>{ const x=u*(NX-1), y=v*(NY-1), i=Math.min(NX-2,Math.floor(x)), j=Math.min(NY-2,Math.floor(y)), fa=x-i, fb=y-j, q=j*NX+i;
- return (a[q]*(1-fa)+a[q+1]*fa)*(1-fb)+(a[q+NX]*(1-fa)+a[q+NX+1]*fa)*fb; };
-const LX=0.34,LY=-0.46,LZ=0.82;
-const build=(s,o)=>{ const sc=scy, f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-REST()*VW)/(W0*0.6))), fabW=W0*1.15;
- for(let j=0;j<R;j++){ const v=j/(R-1), ev=e*(1+0.12*Math.pow(v,1.6)*(0.3+0.7*sq)), lam=ev/F, r=(fabW/F)/lam, A=Math.min(30,lam/Math.PI*Math.sqrt(Math.max(r*r-1,0))*0.3+1.5), wy=(v*H+sc)/H; AR[j]=A;
-  for(let i=0;i<C;i++){ const u=i/(C-1), q=j*C+i;
-   const D=samp(f.sh,SX,SY,u,v)*Math.pow(u,1.3);                 // wall edge stays on the rail, free edge swings
-   const rp=samp(f.rh,RX,RY,u,v);
-   const a=A*(0.85+0.25*v), ph=6.2832*F*u;
-   const fz=0.62*Math.sin(ph+0.9*Math.sin(wy*1.3+u*2.0))+0.28*Math.sin(ph*1.73+1.1+1.4*Math.sin(wy*0.9+0.5))+0.14*Math.sin(ph*2.9+2.3*Math.sin(wy*2.1+u*3.0));
-   X[q]=ev*u+D+rp*0.25*u; Z[q]=a*fz+rp; } }
- for(let j=0;j<R;j++){ const v=j/(R-1), y=v*H*1.02-H*0.01;
-  for(let i=0;i<C;i++){ const q=j*C+i, k=(o+q)*7, i0=i>0?q-1:q, i1=i<C-1?q+1:q, j0=j>0?q-C:q, j1=j<R-1?q+C:q;
-   const dzdx=(Z[i1]-Z[i0])/Math.max(0.3,X[i1]-X[i0]), dzdy=(Z[j1]-Z[j0])/((j1===j0?1:(j1-j0)/C)*H/(R-1));
-   const nx=-dzdx*(s==='L'?1:-1), ny=-dzdy, nl=Math.hypot(nx,ny,1), Nx=nx/nl, Ny=ny/nl, Nz=1/nl;
-   const u=i/(C-1);
-   data[k]=s==='L'?X[q]:VW-X[q]; data[k+1]=y; data[k+2]=u*fabW; data[k+3]=v*H+sc*0.9;
-   data[k+4]=0.42+0.66*Math.max(0,Nx*LX+Ny*LY+Nz*LZ); data[k+5]=Math.pow(1-Nz,1.2)*0.6;
-   data[k+6]=(0.8+0.2*Math.max(-1,Math.min(1,(Z[q]-samp(f.rh,RX,RY,u,v))/(AR[j]*1.04+1))))*(i>=C-2?0.9:1)*(1-0.2*v*v); } } };
-const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+=dt/1000;
- const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=(typeof window.__recutFly==='number')?Math.max(0,Math.min(1,(window.__recutFly-0.3)/0.6)):Math.max(0,Math.min(1,(vh*0.35-r.top)/(vh*0.75)));
- const onScreen=r.top<vh && r.bottom>0;
- const tg=still?1:ease(sp); cur+=(tg-cur)*(1-Math.pow(0.9,k));
- const dSY=scrollY-lastSY; lastSY=scrollY; if(!still) scy+=dSY*0.55;
- for(const s of ['L','R']){
-  if(!drag||drag.side!==s){ pv[s]+=(-pull[s])*0.03*k; pv[s]*=Math.pow(0.88,k); pull[s]+=pv[s]*k; }
-  ext[s]=Math.max(18,Math.min(W0,W0-(W0-REST()*VW)*cur+pull[s]*W0));
-  P[s].style.width=Math.round(ext[s]+Math.max(0,samp(field[s].sh,SX,SY,1,0.7)))+'px';
-  if(onScreen&&!still&&Math.abs(dSY)>0.5){ const fy=Math.max(-10,Math.min(10,dSY*0.08)); for(let j=3;j<SY;j++) field[s].sf[j*SX+SX-1]+=fy*(j/SY); field[s].sf[(SY-2)*SX+SX-3]+=fy*0.6; if(Math.random()<0.25) ripple(s,0.4+Math.random()*0.6,0.2+Math.random()*0.7,-Math.min(6,Math.abs(dSY)*0.12),3); }
-  if(onScreen&&!still){ if(Math.random()<dt/2200) ripple(s,0.3+Math.random()*0.7,0.3+Math.random()*0.6,(Math.random()-0.5)*1.4,4); acc[s]+=k; let ns=0; while(acc[s]>=1&&ns<4){ step(s,1); acc[s]-=1; ns++; } if(acc[s]>1) acc[s]=0; } }
- if(onScreen){ build('L',0); build('R',C*R); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
-  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0); }
- V.style.opacity=String(1-cur*0.85);
- requestAnimationFrame(tick); };
-const where=(x,y)=>{ const b=box.getBoundingClientRect(), v=(y-b.top)/H; if(v<0||v>1) return null;
- if(x<=ext.L+20) return {s:'L',u:Math.max(0,Math.min(1,x/ext.L)),v}; if(x>=VW-ext.R-20) return {s:'R',u:Math.max(0,Math.min(1,(VW-x)/ext.R)),v}; return null; };
-addEventListener('pointermove',(e)=>{ const p={x:e.clientX,y:e.clientY};
- if(pm&&!still){ const dx=p.x-pm.x, dy=p.y-pm.y, dist=Math.hypot(dx,dy), w=where(p.x,p.y);
-  if(w&&dist>0.5){ ripple(w.s,w.u,w.v,-Math.min(12,dist*0.6),2.3); swingPush(w.s,w.u,w.v,Math.max(-14,Math.min(14,(w.s==='L'?dx:-dx)*0.45))); } }
- pm=p;
- if(drag){ const dx=(e.clientX-drag.x)/W0; pull[drag.side]=Math.max(-0.12,Math.min(0.85,drag.p0+(drag.side==='L'?dx:-dx))); } },{passive:true});
-for(const s of ['L','R']) P[s].addEventListener('pointerdown',(e)=>{ drag={side:s,x:e.clientX,p0:pull[s]}; P[s].style.cursor='grabbing';
- const w=where(e.clientX,e.clientY); if(w) ripple(s,w.u,w.v,-22,2.8); try{P[s].setPointerCapture(e.pointerId);}catch(_){} });
-const up=()=>{ if(!drag) return; P[drag.side].style.cursor='grab'; pv[drag.side]=0; drag=null; };
-addEventListener('pointerup',up); addEventListener('pointercancel',up);
-requestAnimationFrame(tick);
-})();
 (()=>{const dot=document.querySelector('.enddot-y'); const P=dot&&dot.closest('p'); if(!P) return;
 P.style.position='relative';
 const red=document.createElement('span'); red.className='endtrail'; red.setAttribute('aria-hidden','true'); red.textContent='Recut'; P.appendChild(red);
@@ -1013,7 +851,6 @@ if (key === lastKey) return;
 lastKey = key;
 let x, y, sz, rad = 0.5, ang = 0, o = 1, rOn = 0, prog = 0;
 const p = (S + G.fy - G.fT) / G.fH;
-window.__recutFly = S < G.S1 ? cl(S / G.S1) : 1;
 if (S < G.S1) {
 const e = ease(cl(S / G.S1));
 const s0 = at(0);
