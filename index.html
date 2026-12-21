@@ -256,6 +256,19 @@ p.lede::first-letter{font-size:1.9em;line-height:0;margin-right:1px}
 @media (max-width: 760px){.hs{display:none !important}}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01s !important;animation-iteration-count:1 !important}}
 video{background:#0b0b0b}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+@media (max-width:760px){
+p.lede.rv2{font-size:19px !important;line-height:1.32 !important;max-width:32ch !important}
+p.lede.rv2::first-letter{font-size:1em;line-height:inherit;margin-right:0}
+#waitlist p.lede.rv2{margin:0 auto !important}
+.flow .st,.flow .st h3,.flow .st p,.flow .st span,.flow .st figcaption{text-align:left !important}
+.flow .st h3{font-size:32px !important;line-height:1.02 !important}
+.flow .st p{font-size:15px !important;line-height:1.5 !important;max-width:34ch}
+#about p:not(.lede){font-size:15px !important;line-height:1.55 !important}
+#how p,#course p,#install p,#skill p{line-height:1.5}
+section h2{letter-spacing:-0.05em !important}
+}
+@media (max-width:380px){p.lede.rv2{font-size:18px !important}.flow .st h3{font-size:28px !important}}
 .endtrail{position:absolute;left:0;top:0;right:0;bottom:0;color:#E5141F;pointer-events:none;white-space:nowrap;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:opacity .4s ease}
 .endtrail-off{opacity:0}
 .soon-dot{width:8px;height:8px;border-radius:50%;background:#E5141F;box-shadow:0 0 0 0 rgba(229,20,31,.6);animation:soonp 1.8s ease-out infinite}
@@ -470,7 +483,7 @@ video{background:#0b0b0b}
 <div style="display: flex; flex-direction: column; gap: 22px">
 <span class="lede" style="font-size: 22px; color: #FF8A8F">Who made this</span>
 <h2 class="rv" style="margin: 0; font-size: clamp(48px, 7vw, 104px); font-weight: 600; letter-spacing: -0.065em; line-height: 0.9">Romeo Onchain.</h2>
-<p class="rv2" style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.55; color: #C9C2B8">Romeo Onchain is a creator, director and strategist working where crypto, AI and culture meet. He directs campaigns for brands across Web3, fintech and AI, and shapes every one from the first idea to the final frame. Recut is his own way of working, turned into a skill, so you can make work at that level too.</p>
+<p class="rv2" style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.55; color: #C9C2B8">Romeo Onchain is a creator, director and strategist working where crypto, AI and culture meet. He directs campaigns for Web3, fintech and AI brands, from the first idea to the final frame. Recut is his way of working, turned into a skill you can use too.</p>
 <div class="abs rv2"><div><b>3,000+</b><span>community members</span></div><div><b>Creator</b><span>campaigns for crypto, fintech and AI brands</span></div><div><b>Strategist</b><span>growth for Web3 products</span></div></div>
 <a href="https://x.com/Romeo_Onchain" class="rv2" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; background: #FFFFFF; color: #0B0B0B; padding: 16px 24px; border-radius: 999px; font-weight: 600; font-size: 15px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="#0B0B0B" stroke-width="2.6" stroke-linecap="round"/></svg>Follow @Romeo_Onchain</a>
 </div>
@@ -482,7 +495,7 @@ video{background:#0b0b0b}
 <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; padding: 0 24px">
 <span class="lede" style="font-size: 22px; color: #E5141F">VI · Waitlist</span>
 <h2 class="rv" style="margin: 0; font-size: clamp(52px, 8vw, 120px); font-weight: 600; letter-spacing: -0.065em; line-height: 0.9">Join the waitlist</h2>
-<p class="lede rv2" style="margin: 0 auto; max-width: 760px; font-size: 28px; line-height: 1.15; color: #2B2825">Coming soon, an AI editing platform. Drop a video you love, get your clips back in that style. Join now to get in first.</p>
+<p class="lede rv2" style="margin: 0 auto; max-width: 760px; font-size: 28px; line-height: 1.15; color: #2B2825">Coming soon: an AI editing platform. Drop in an edit you love, get your clips back in that style.</p>
 </div>
 <form style="display: flex; flex-wrap: wrap; gap: 10px; width: min(620px, 92%); box-sizing: border-box">
 <label for="wl" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Email</label>
