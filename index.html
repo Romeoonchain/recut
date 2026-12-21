@@ -614,7 +614,7 @@ try { this.startExtras(); } catch (e) {}
 }
 startExtras() {
 (()=>{const c=document.querySelector('.curtain'); if(!c) return;
-let seen=false; try{ seen=sessionStorage.getItem('recut-curtain')==='1'; }catch(e){}
+const seen=false;
 const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(seen||still){ c.classList.add('gone'); return; }
 const L=c.querySelector('.cur-l'), R=c.querySelector('.cur-r'), hint=c.querySelector('.cur-hint');
