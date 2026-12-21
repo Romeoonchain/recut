@@ -659,26 +659,31 @@ const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:tru
 if(!gl){ stripsCurtain(); return; }
 box.insertBefore(cv,box.querySelector('.wc-val'));
 const P={L:box.querySelector('.wc-l'),R:box.querySelector('.wc-r')}, V=box.querySelector('.wc-val');
-for(const k in P){ const d=P[k]; d.style.pointerEvents='auto'; d.style.touchAction='pan-y'; d.style.cursor='grab'; d.style.transform='none'; d.style.width='0px'; d.style.boxShadow=(k==='L'?'18px':'-18px')+' 0 40px rgba(0,0,0,.55)'; }
+for(const k in P){ const d=P[k]; d.style.pointerEvents='auto'; d.style.touchAction='pan-y'; d.style.cursor='grab'; d.style.transform='none'; d.style.width='0px'; d.style.boxShadow=(k==='L'?'18px':'-18px')+' 0 40px rgba(0,0,0,.5)'; }
 const VS='attribute vec2 p;attribute vec2 q;attribute vec3 l;uniform vec2 res;varying vec2 vq;varying vec3 vl;void main(){vq=q;vl=l;gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}';
 const FS='precision mediump float;varying vec2 vq;varying vec3 vl;'+
 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
 'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
-'float fb(vec2 p){float s=0.,a=.5;for(int k=0;k<4;k++){s+=a*n(p);p*=2.03;a*=.5;}return s;}'+
-'void main(){vec2 p=vq;float c=fb(vec2(p.x/70.,p.y/120.))*.7+fb(vec2(p.x/22.,p.y/30.))*.3;float g=h(floor(p*1.5));'+
-'vec3 base=mix(vec3(.30,.02,.035),vec3(.50,.04,.06),c)*(.97+.03*g);'+
-'vec3 col=base*vl.x+vec3(.95,.30,.32)*vl.y*(.55+.45*c);col*=vl.z;gl_FragColor=vec4(col,1.);}';
-const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;};
-let pr; try{ pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw 0; }catch(e){ cv.remove(); for(const k in P){P[k].removeAttribute('style');} stripsCurtain(); return; }
+'float fb(vec2 p){float s=0.,a=.5;for(int k=0;k<4;k++){s+=a*n(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return s;}'+
+'void main(){vec2 p=vq;float c=fb(p/vec2(46.,64.));float d=n(p/vec2(9.,12.)+c*3.)*.6+n(p/vec2(4.,5.))*.4;float g=h(floor(p*1.3));'+
+'float crush=smoothstep(.2,.95,c*.8+d*.3);'+
+'vec3 base=mix(vec3(.24,.012,.025),vec3(.48,.035,.055),crush)*(.97+.03*g);'+
+'float sh=vl.y*(.55+.6*crush);'+
+'vec3 col=base*vl.x+vec3(.95,.32,.34)*sh;col*=vl.z;gl_FragColor=vec4(col,1.);}';
+const shd=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;};
+let pr; try{ pr=gl.createProgram(); gl.attachShader(pr,shd(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,shd(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw 0; }catch(e){ cv.remove(); for(const k in P){P[k].removeAttribute('style');} stripsCurtain(); return; }
 gl.useProgram(pr);
 const aP=gl.getAttribLocation(pr,'p'), aQ=gl.getAttribLocation(pr,'q'), aL=gl.getAttribLocation(pr,'l'), uR=gl.getUniformLocation(pr,'res');
 const buf=gl.createBuffer(), ibuf=gl.createBuffer();
-let C,R,F,data,W0,H,VW,dpr,nIdx;
-const GX=14,GY=12; const mk=()=>({h:new Float32Array(GX*GY),v:new Float32Array(GX*GY),f:new Float32Array(GX*GY)}); const field={L:mk(),R:mk()};
-const setup=()=>{ const m=innerWidth<760; C=m?90:150; R=m?44:60; F=m?3:5;
- VW=box.clientWidth||innerWidth; H=box.clientHeight||innerHeight; W0=VW*0.51; dpr=Math.min(2,devicePixelRatio||1);
+let C,R,F,data,W0,H,VW,dpr,nIdx,X,Z;
+// two fields per side: a slow sideways swing for the free edge, and fine ripples you can touch anywhere
+const SX=12,SY=10,RX=56,RY=40;
+const mk=()=>({sh:new Float32Array(SX*SY),sv:new Float32Array(SX*SY),sf:new Float32Array(SX*SY),rh:new Float32Array(RX*RY),rv:new Float32Array(RX*RY)});
+const field={L:mk(),R:mk()};
+const setup=()=>{ const m=innerWidth<760; C=m?64:110; R=m?48:70; F=m?3:4;
+ VW=box.clientWidth||innerWidth; H=box.clientHeight||innerHeight; W0=VW*0.51; dpr=Math.min(1.5,devicePixelRatio||1);
  cv.width=Math.round(VW*dpr); cv.height=Math.round(H*dpr); gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(uR,VW,H);
- data=new Float32Array(2*C*R*7);
+ data=new Float32Array(2*C*R*7); X=new Float32Array(C*R); Z=new Float32Array(C*R);
  const idx=[]; for(let s=0;s<2;s++){const o=s*C*R; for(let j=0;j<R-1;j++)for(let i=0;i<C-1;i++){const a=o+j*C+i; idx.push(a,a+1,a+C,a+1,a+C+1,a+C);} }
  nIdx=idx.length; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
  gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
@@ -687,56 +692,66 @@ const setup=()=>{ const m=innerWidth<760; C=m?90:150; R=m?44:60; F=m?3:5;
  gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL,3,gl.FLOAT,false,28,16); };
 setup(); let rz=0; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(setup,120);},{passive:true});
 const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const push=(s,sx,sy,fx,rad)=>{ const f=field[s], b=box.getBoundingClientRect();
- for(let j=0;j<GY;j++){ const v=j/(GY-1), cy=b.top+v*H; for(let i=0;i<GX;i++){ const u=i/(GX-1), cx=u*ext[s];
-  const d=((cx-sx)*(cx-sx)+(cy-sy)*(cy-sy))/(rad*rad); if(d<6) f.f[j*GX+i]+=fx*Math.exp(-d); } } };
-const step=(f,k,s)=>{ const h=f.h,v=f.v,F2=f.f; for(let j=0;j<GY;j++){ const vv=j/(GY-1), pin=Math.pow(vv,1.4);
-  for(let i=0;i<GX;i++){ const q=j*GX+i;
-  const l=i>0?h[q-1]:h[q], r=i<GX-1?h[q+1]:h[q], u=j>0?h[q-GX]:0, d=j<GY-1?h[q+GX]:h[q];
-  const gust=Math.max(0,Math.sin(t*0.42+(s==='R'?1.9:0))*Math.sin(t*0.17+0.7+(s==='R'?0.8:0))); const air=(gust*0.34+Math.sin(t*0.9-vv*2.4+i*0.15+(s==='R'?2:0))*0.07)*pin;
-  v[q]+=((l+r+u+d-4*h[q])*0.2 - h[q]*0.011 + F2[q]*pin + air)*k; v[q]*=Math.pow(0.972,k); F2[q]=0; if(h[q]>W0*0.6)h[q]=W0*0.6; if(h[q]<-60)h[q]=-60; } }
- for(let q=0;q<h.length;q++) h[q]+=v[q]*k; };
-const sample=(f,u,v)=>{ const x=u*(GX-1), y=v*(GY-1), i=Math.min(GX-2,Math.floor(x)), j=Math.min(GY-2,Math.floor(y)), a=x-i, b=y-j, k=j*GX+i, h=f.h;
- return (h[k]*(1-a)+h[k+1]*a)*(1-b)+(h[k+GX]*(1-a)+h[k+GX+1]*a)*b; };
-let sp=0,cur=0,last=0,t=0,lastY=scrollY,drag=null,pull={L:0,R:0},pv={L:0,R:0},ext={L:0,R:0},pm=null;
-const REST=()=> innerWidth<760?0.08:(innerWidth<1100?0.095:0.11);
+let acc={L:0,R:0},sp=0,cur=0,last=0,t=0,drag=null,pull={L:0,R:0},pv={L:0,R:0},ext={L:0,R:0},pm=null;
+const REST=()=> innerWidth<760?0.085:(innerWidth<1100?0.1:0.115);
 const ease=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-const LX=0.32,LY=-0.42,LZ=0.85;
-const zs=new Float32Array(400), xs=new Float32Array(400);
-const build=(s,o)=>{ const f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-W0*REST()*VW/W0)/(W0*0.6))), fabW=W0*1.18;
- for(let j=0;j<R;j++){ const v=j/(R-1), y=v*H*1.02-H*0.01, ev=e*(1+0.14*Math.pow(v,1.6)*(0.3+0.7*sq)), lam=ev/F, r=(fabW/F)/lam, A=Math.min(44,lam/Math.PI*Math.sqrt(Math.max(r*r-1,0))*0.5+2);
-  for(let i=0;i<C;i++){ const u=i/(C-1), D=sample(f,u,v)*(0.72+0.28*u);
-   const ph=6.2832*F*u, a=A*(0.9+0.1*Math.cos(3.1416*u))*(0.88+0.2*v);
-   zs[i]=a*Math.sin(ph)*(1-Math.min(0.35,Math.abs(D)/(e+60)))+Math.abs(D)*0.35; xs[i]=ev*u+D; }
-  for(let i=0;i<C;i++){ const k=(o+j*C+i)*7, i0=Math.max(0,i-1), i1=Math.min(C-1,i+1);
-   const dzdx=(zs[i1]-zs[i0])/Math.max(0.3,xs[i1]-xs[i0]);
-   const nx=-dzdx*(s==='L'?1:-1), nl=Math.hypot(nx,1), Nx=nx/nl, Nz=1/nl, Ny=0;
-   const dif=0.26+0.9*Math.max(0,Nx*LX+Ny*LY+Nz*LZ), shn=Math.pow(1-Nz,1.4)*0.75;
-   const u=i/(C-1), ao=(0.6+0.4*(Math.sin(6.2832*F*u)*0.5+0.5))*(i>=C-2?0.82:1)*(1-0.25*v*v);
-   data[k]=s==='L'?xs[i]:VW-xs[i]; data[k+1]=y; data[k+2]=u*fabW; data[k+3]=v*H; data[k+4]=dif; data[k+5]=shn; data[k+6]=ao; } } };
+const ripple=(s,u,v,amt,rad)=>{ const f=field[s], gx=u*(RX-1), gy=v*(RY-1), r=rad;
+ for(let j=Math.max(1,Math.floor(gy-r*2));j<=Math.min(RY-1,Math.ceil(gy+r*2));j++) for(let i=Math.max(1,Math.floor(gx-r*2));i<=Math.min(RX-1,Math.ceil(gx+r*2));i++){
+  const d=((i-gx)*(i-gx)+(j-gy)*(j-gy))/(r*r); if(d<4) f.rv[j*RX+i]+=amt*Math.exp(-d); } };
+const swingPush=(s,u,v,fx)=>{ const f=field[s], gx=u*(SX-1), gy=v*(SY-1);
+ for(let j=0;j<SY;j++)for(let i=0;i<SX;i++){ const d=((i-gx)*(i-gx)+(j-gy)*(j-gy))/9; if(d<5) f.sf[j*SX+i]+=fx*Math.exp(-d); } };
+const step=(s,k)=>{ const f=field[s];
+ { const h=f.sh,v=f.sv,F2=f.sf; for(let j=0;j<SY;j++){ const vv=j/(SY-1), pin=Math.pow(vv,1.3);
+   for(let i=0;i<SX;i++){ const q=j*SX+i, uu=i/(SX-1);
+    const l=i>0?h[q-1]:0, r=i<SX-1?h[q+1]:h[q], u=j>0?h[q-SX]:0, d=j<SY-1?h[q+SX]:h[q];
+    const gust=Math.max(0,Math.sin(t*0.4+(s==='R'?1.9:0))*Math.sin(t*0.16+0.7));
+    const air=(gust*0.16+Math.sin(t*0.8-vv*2.0+(s==='R'?2:0))*0.035)*pin*uu;
+    v[q]+=((l+r+u+d-4*h[q])*0.18-h[q]*0.014+F2[q]*pin*uu+air)*k; v[q]*=Math.pow(0.968,k); F2[q]=0; } }
+   for(let q=0;q<h.length;q++){ h[q]+=v[q]*k; if(h[q]>W0*0.5)h[q]=W0*0.5; if(h[q]<-W0*0.25)h[q]=-W0*0.25; } }
+ { const h=f.rh,v=f.rv; for(let j=1;j<RY;j++)for(let i=1;i<RX;i++){ const q=j*RX+i;
+    const r=i<RX-1?h[q+1]:h[q], d=j<RY-1?h[q+RX]:h[q];
+    v[q]+=((h[q-1]+r+h[q-RX]+d-4*h[q])*0.26-h[q]*0.006)*k; v[q]*=Math.pow(0.982,k); }
+   for(let q=0;q<h.length;q++){ h[q]+=v[q]*k; if(h[q]>28)h[q]=28; else if(h[q]<-28)h[q]=-28; } } };
+const samp=(a,NX,NY,u,v)=>{ const x=u*(NX-1), y=v*(NY-1), i=Math.min(NX-2,Math.floor(x)), j=Math.min(NY-2,Math.floor(y)), fa=x-i, fb=y-j, q=j*NX+i;
+ return (a[q]*(1-fa)+a[q+1]*fa)*(1-fb)+(a[q+NX]*(1-fa)+a[q+NX+1]*fa)*fb; };
+const LX=0.34,LY=-0.46,LZ=0.82;
+const build=(s,o)=>{ const f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-REST()*VW)/(W0*0.6))), fabW=W0*1.15;
+ for(let j=0;j<R;j++){ const v=j/(R-1), ev=e*(1+0.12*Math.pow(v,1.6)*(0.3+0.7*sq)), lam=ev/F, r=(fabW/F)/lam, A=Math.min(46,lam/Math.PI*Math.sqrt(Math.max(r*r-1,0))*0.42+2);
+  for(let i=0;i<C;i++){ const u=i/(C-1), q=j*C+i;
+   const D=samp(f.sh,SX,SY,u,v)*Math.pow(u,1.3);                 // wall edge stays on the rail, free edge swings
+   const rp=samp(f.rh,RX,RY,u,v);
+   const a=A*(0.9+0.1*Math.cos(3.1416*u))*(0.9+0.18*v);
+   X[q]=ev*u+D+rp*0.25*u; Z[q]=a*Math.sin(6.2832*F*u)+rp; } }
+ for(let j=0;j<R;j++){ const v=j/(R-1), y=v*H*1.02-H*0.01;
+  for(let i=0;i<C;i++){ const q=j*C+i, k=(o+q)*7, i0=i>0?q-1:q, i1=i<C-1?q+1:q, j0=j>0?q-C:q, j1=j<R-1?q+C:q;
+   const dzdx=(Z[i1]-Z[i0])/Math.max(0.3,X[i1]-X[i0]), dzdy=(Z[j1]-Z[j0])/((j1===j0?1:(j1-j0)/C)*H/(R-1));
+   const nx=-dzdx*(s==='L'?1:-1), ny=-dzdy, nl=Math.hypot(nx,ny,1), Nx=nx/nl, Ny=ny/nl, Nz=1/nl;
+   const u=i/(C-1);
+   data[k]=s==='L'?X[q]:VW-X[q]; data[k+1]=y; data[k+2]=u*fabW; data[k+3]=v*H;
+   data[k+4]=0.34+0.78*Math.max(0,Nx*LX+Ny*LY+Nz*LZ); data[k+5]=Math.pow(1-Nz,1.25)*0.7;
+   data[k+6]=(0.68+0.32*(Math.sin(6.2832*F*u)*0.5+0.5))*(i>=C-2?0.85:1)*(1-0.22*v*v); } } };
 const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+=dt/1000;
  const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=Math.max(0,Math.min(1,(vh*0.9-r.top)/(vh*0.9)));
  const onScreen=r.top<vh && r.bottom>0;
  const tg=still?1:ease(sp); cur+=(tg-cur)*(1-Math.pow(0.9,k));
- const dy=scrollY-lastY; lastY=scrollY;
  for(const s of ['L','R']){
-  if(!drag||drag.side!==s){ pv[s]+=(-pull[s])*0.03*k; pv[s]*=Math.pow(0.9,k); pull[s]+=pv[s]*k; }
+  if(!drag||drag.side!==s){ pv[s]+=(-pull[s])*0.03*k; pv[s]*=Math.pow(0.88,k); pull[s]+=pv[s]*k; }
   ext[s]=Math.max(18,Math.min(W0,W0-(W0-REST()*VW)*cur+pull[s]*W0));
-  const d=P[s]; d.style.width=Math.round(ext[s])+'px';
-  if(!still){ step(field[s],k/2,s); step(field[s],k/2,s); } }
+  P[s].style.width=Math.round(ext[s]+Math.max(0,samp(field[s].sh,SX,SY,1,0.7)))+'px';
+  if(onScreen&&!still){ if(Math.random()<dt/2200) ripple(s,0.3+Math.random()*0.7,0.3+Math.random()*0.6,(Math.random()-0.5)*1.4,4); acc[s]+=k; let ns=0; while(acc[s]>=1&&ns<4){ step(s,1); acc[s]-=1; ns++; } if(acc[s]>1) acc[s]=0; } }
  if(onScreen){ build('L',0); build('R',C*R); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
   gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0); }
  V.style.opacity=String(1-cur*0.85);
  requestAnimationFrame(tick); };
-addEventListener('pointermove',(e)=>{ const p={x:e.clientX,y:e.clientY,t:performance.now()};
- if(pm&&!still){ const dtm=Math.max(8,p.t-pm.t), vx=(p.x-pm.x)/dtm*16, vy=(p.y-pm.y)/dtm*16, r=innerWidth<760?120:200;
-  const sp2=Math.hypot(vx,vy), fx=Math.max(-40,Math.min(40,(p.x-pm.x)*0.22+Math.max(-30,Math.min(30,vx))*0.1)), b=box.getBoundingClientRect();
-  if(p.y>b.top&&p.y<b.bottom){
-   if(p.x<ext.L+r) push('L',p.x,p.y,fx,r);
-   if(p.x>VW-ext.R-r) push('R',VW-p.x,p.y,-fx,r); } }
+const where=(x,y)=>{ const b=box.getBoundingClientRect(), v=(y-b.top)/H; if(v<0||v>1) return null;
+ if(x<=ext.L+20) return {s:'L',u:Math.max(0,Math.min(1,x/ext.L)),v}; if(x>=VW-ext.R-20) return {s:'R',u:Math.max(0,Math.min(1,(VW-x)/ext.R)),v}; return null; };
+addEventListener('pointermove',(e)=>{ const p={x:e.clientX,y:e.clientY};
+ if(pm&&!still){ const dx=p.x-pm.x, dy=p.y-pm.y, dist=Math.hypot(dx,dy), w=where(p.x,p.y);
+  if(w&&dist>0.5){ ripple(w.s,w.u,w.v,-Math.min(12,dist*0.6),2.3); swingPush(w.s,w.u,w.v,Math.max(-14,Math.min(14,(w.s==='L'?dx:-dx)*0.45))); } }
  pm=p;
  if(drag){ const dx=(e.clientX-drag.x)/W0; pull[drag.side]=Math.max(-0.12,Math.min(0.85,drag.p0+(drag.side==='L'?dx:-dx))); } },{passive:true});
-for(const s of ['L','R']) P[s].addEventListener('pointerdown',(e)=>{ drag={side:s,x:e.clientX,p0:pull[s]}; P[s].style.cursor='grabbing'; try{P[s].setPointerCapture(e.pointerId);}catch(_){} });
+for(const s of ['L','R']) P[s].addEventListener('pointerdown',(e)=>{ drag={side:s,x:e.clientX,p0:pull[s]}; P[s].style.cursor='grabbing';
+ const w=where(e.clientX,e.clientY); if(w) ripple(s,w.u,w.v,-22,2.8); try{P[s].setPointerCapture(e.pointerId);}catch(_){} });
 const up=()=>{ if(!drag) return; P[drag.side].style.cursor='grab'; pv[drag.side]=0; drag=null; };
 addEventListener('pointerup',up); addEventListener('pointercancel',up);
 requestAnimationFrame(tick);
