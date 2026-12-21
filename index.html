@@ -675,7 +675,7 @@ const aP=gl.getAttribLocation(pr,'p'), aQ=gl.getAttribLocation(pr,'q'), aL=gl.ge
 const buf=gl.createBuffer(), ibuf=gl.createBuffer();
 let C,R,F,data,W0,H,VW,dpr,nIdx;
 const GX=40,GY=26; const field={L:{h:new Float32Array(GX*GY),v:new Float32Array(GX*GY)},R:{h:new Float32Array(GX*GY),v:new Float32Array(GX*GY)}};
-const setup=()=>{ const m=innerWidth<760; C=m?90:150; R=m?40:56; F=m?6:9;
+const setup=()=>{ const m=innerWidth<760; C=m?90:150; R=m?40:56; F=m?4:6;
  VW=box.clientWidth||innerWidth; H=box.clientHeight||innerHeight; W0=VW*0.51; dpr=Math.min(2,devicePixelRatio||1);
  cv.width=Math.round(VW*dpr); cv.height=Math.round(H*dpr); gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(uR,VW,H);
  data=new Float32Array(2*C*R*7);
@@ -692,7 +692,7 @@ const poke=(s,u,v,amt,rad)=>{ const f=field[s], gx=u*(GX-1), gy=v*(GY-1), r=rad|
   const d=((i-gx)*(i-gx)+(j-gy)*(j-gy))/(r*r); if(d<4) f.v[j*GX+i]+=amt*Math.exp(-d); } };
 const step=(f)=>{ const h=f.h,v=f.v; for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){ const k=j*GX+i;
   const l=i>0?h[k-1]:0, r=i<GX-1?h[k+1]:h[k], u=j>0?h[k-GX]:h[k], d=j<GY-1?h[k+GX]:h[k];
-  v[k]+=(l+r+u+d-4*h[k])*0.16-h[k]*0.01; v[k]*=0.972; }
+  v[k]+=(l+r+u+d-4*h[k])*0.11-h[k]*0.022; v[k]*=0.95; }
  for(let k=0;k<h.length;k++) h[k]+=v[k]; };
 const sample=(f,u,v)=>{ const x=u*(GX-1), y=v*(GY-1), i=Math.min(GX-2,Math.floor(x)), j=Math.min(GY-2,Math.floor(y)), a=x-i, b=y-j, k=j*GX+i, h=f.h;
  return (h[k]*(1-a)+h[k+1]*a)*(1-b)+(h[k+GX]*(1-a)+h[k+GX+1]*a)*b; };
@@ -701,16 +701,16 @@ const REST=()=> innerWidth<760?0.07:(innerWidth<1100?0.08:0.095);
 const ease=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const LX=0.32,LY=-0.42,LZ=0.85;
 const zs=new Float32Array(400), xs=new Float32Array(400);
-const build=(s,o)=>{ const f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-W0*REST()*VW/W0)/(W0*0.6))), fabW=W0*1.18, sw=Math.sin(t*0.6)*2.5+Math.sin(t*1.7)*0.8;
- for(let j=0;j<R;j++){ const v=j/(R-1), y=v*H*1.02-H*0.01, ev=e*(1+0.06*v*v*sq), lam=ev/F, r=(fabW/F)/lam, A=Math.min(44,lam/Math.PI*Math.sqrt(Math.max(r*r-1,0))*0.5+2);
-  for(let i=0;i<C;i++){ const u=i/(C-1), hs=sample(f,u,v);
-   const ph=6.2832*F*u+0.45*Math.sin(v*2.1+u*8.0+0.6)+hs*0.03, a=A*(0.82+0.18*Math.sin(u*19.0+1.3))*(0.92+0.12*v);
-   zs[i]=a*Math.sin(ph)+hs; xs[i]=ev*u+hs*0.45*u+sw*v*v*u; }
+const build=(s,o)=>{ const f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-W0*REST()*VW/W0)/(W0*0.6))), fabW=W0*1.18, sw=Math.sin(t*0.45+(s==='R'?1.7:0))*2.2+Math.sin(t*0.27+0.8)*1.4;
+ for(let j=0;j<R;j++){ const v=j/(R-1), y=v*H*1.02-H*0.01, ev=e*(1+0.14*Math.pow(v,1.6)*(0.3+0.7*sq)), lam=ev/F, r=(fabW/F)/lam, A=Math.min(44,lam/Math.PI*Math.sqrt(Math.max(r*r-1,0))*0.5+2);
+  for(let i=0;i<C;i++){ const u=i/(C-1), pin=Math.pow(v,1.3), hs=sample(f,u,v)*pin;
+   const ph=6.2832*F*u, a=A*(0.9+0.1*Math.cos(6.2832*u*0.5))*(0.88+0.2*v);
+   zs[i]=a*Math.sin(ph)+hs*0.8; xs[i]=ev*u+hs*0.22*u+sw*pin*u; }
   for(let i=0;i<C;i++){ const k=(o+j*C+i)*7, i0=Math.max(0,i-1), i1=Math.min(C-1,i+1);
    const dzdx=(zs[i1]-zs[i0])/Math.max(0.3,xs[i1]-xs[i0]);
    const nx=-dzdx*(s==='L'?1:-1), nl=Math.hypot(nx,1), Nx=nx/nl, Nz=1/nl, Ny=0;
    const dif=0.26+0.9*Math.max(0,Nx*LX+Ny*LY+Nz*LZ), shn=Math.pow(1-Nz,1.4)*0.75;
-   const u=i/(C-1), ao=(0.66+0.34*(Math.sin(6.2832*F*u+0.45*Math.sin(v*2.1+u*8.0+0.6))*0.5+0.5))*(i>=C-2?0.82:1)*(1-0.25*v*v);
+   const u=i/(C-1), ao=(0.62+0.38*(Math.sin(6.2832*F*u)*0.5+0.5))*(i>=C-2?0.82:1)*(1-0.25*v*v);
    data[k]=s==='L'?xs[i]:VW-xs[i]; data[k+1]=y; data[k+2]=u*fabW; data[k+3]=v*H; data[k+4]=dif; data[k+5]=shn; data[k+6]=ao; } } };
 const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+=dt/1000;
  const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=Math.max(0,Math.min(1,(vh*0.9-r.top)/(vh*0.9)));
@@ -718,11 +718,10 @@ const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+
  const tg=still?1:ease(sp); cur+=(tg-cur)*(1-Math.pow(0.9,k));
  const dy=scrollY-lastY; lastY=scrollY;
  for(const s of ['L','R']){
-  if(!drag||drag.side!==s){ pv[s]+=(-pull[s])*0.045*k; pv[s]*=Math.pow(0.9,k); pull[s]+=pv[s]*k; }
+  if(!drag||drag.side!==s){ pv[s]+=(-pull[s])*0.035*k; pv[s]*=Math.pow(0.86,k); pull[s]+=pv[s]*k; }
   ext[s]=Math.max(18,Math.min(W0,W0-(W0-REST()*VW)*cur+pull[s]*W0));
   const d=P[s]; d.style.width=Math.round(ext[s])+'px';
-  if(onScreen&&!still){ if(Math.random()<dt/700) poke(s,Math.random(),Math.random()*0.9,(Math.random()-0.5)*5,3);
-   if(Math.abs(dy)>1) poke(s,0.85+Math.random()*0.15,Math.random(),Math.max(-14,Math.min(14,dy*0.25)),3); }
+  if(onScreen&&!still){ if(Math.random()<dt/1600) poke(s,0.3+Math.random()*0.7,0.55+Math.random()*0.4,(Math.random()-0.5)*1.6,6); }
   step(field[s]); }
  if(onScreen){ build('L',0); build('R',C*R); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
   gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0); }
@@ -732,12 +731,12 @@ const where=(x,y)=>{ const b=box.getBoundingClientRect(), v=(y-b.top)/H; if(v<0|
  if(x<=ext.L+14) return {s:'L',u:Math.min(1,x/ext.L),v}; if(x>=VW-ext.R-14) return {s:'R',u:Math.min(1,(VW-x)/ext.R),v}; return null; };
 addEventListener('pointermove',(e)=>{ const p={x:e.clientX,y:e.clientY,t:performance.now()};
  if(pm){ const sp2=Math.hypot(p.x-pm.x,p.y-pm.y)/Math.max(8,p.t-pm.t)*16; const w=where(p.x,p.y);
-  if(w) poke(w.s,w.u,w.v,-Math.min(22,sp2*1.1),drag?3:2.4); }
+  if(w) poke(w.s,w.u,w.v,-Math.min(7,sp2*0.35),4.5); }
  pm=p;
  if(drag){ const dx=(e.clientX-drag.x)/W0; pull[drag.side]=Math.max(-0.12,Math.min(0.85,drag.p0+(drag.side==='L'?dx:-dx)));
-  const w=where(e.clientX,e.clientY)||{v:(e.clientY-box.getBoundingClientRect().top)/H}; poke(drag.side,0.97,Math.max(0,Math.min(1,w.v)),(e.clientX-drag.lx)*(drag.side==='L'?0.5:-0.5),3.5); drag.lx=e.clientX; } },{passive:true});
+  const w=where(e.clientX,e.clientY)||{v:(e.clientY-box.getBoundingClientRect().top)/H}; poke(drag.side,0.9,Math.max(0,Math.min(1,w.v)),(e.clientX-drag.lx)*(drag.side==='L'?0.18:-0.18),5); drag.lx=e.clientX; } },{passive:true});
 for(const s of ['L','R']) P[s].addEventListener('pointerdown',(e)=>{ drag={side:s,x:e.clientX,lx:e.clientX,p0:pull[s]}; P[s].style.cursor='grabbing';
- const w=where(e.clientX,e.clientY); if(w) poke(s,w.u,w.v,-26,3); try{P[s].setPointerCapture(e.pointerId);}catch(_){} });
+ const w=where(e.clientX,e.clientY); if(w) poke(s,w.u,w.v,-9,5); try{P[s].setPointerCapture(e.pointerId);}catch(_){} });
 const up=()=>{ if(!drag) return; P[drag.side].style.cursor='grab'; pv[drag.side]=0; drag=null; };
 addEventListener('pointerup',up); addEventListener('pointercancel',up);
 requestAnimationFrame(tick);
