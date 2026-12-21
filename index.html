@@ -731,7 +731,7 @@ const build=(s,o)=>{ const f=field[s], e=ext[s], sq=Math.max(0,Math.min(1,1-(e-R
    data[k+4]=0.34+0.78*Math.max(0,Nx*LX+Ny*LY+Nz*LZ); data[k+5]=Math.pow(1-Nz,1.25)*0.7;
    data[k+6]=(0.68+0.32*(Math.sin(6.2832*F*u)*0.5+0.5))*(i>=C-2?0.85:1)*(1-0.22*v*v); } } };
 const tick=(ts)=>{ const dt=last?Math.min(48,ts-last):16, k=dt/16.7; last=ts; t+=dt/1000;
- const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=Math.max(0,Math.min(1,(vh*0.35-r.top)/(vh*0.75)));
+ const r=sec.getBoundingClientRect(), vh=innerHeight||800; sp=(typeof window.__recutFly==='number')?Math.max(0,Math.min(1,(window.__recutFly-0.3)/0.6)):Math.max(0,Math.min(1,(vh*0.35-r.top)/(vh*0.75)));
  const onScreen=r.top<vh && r.bottom>0;
  const tg=still?1:ease(sp); cur+=(tg-cur)*(1-Math.pow(0.9,k));
  for(const s of ['L','R']){
@@ -1010,6 +1010,7 @@ if (key === lastKey) return;
 lastKey = key;
 let x, y, sz, rad = 0.5, ang = 0, o = 1, rOn = 0, prog = 0;
 const p = (S + G.fy - G.fT) / G.fH;
+window.__recutFly = S < G.S1 ? cl(S / G.S1) : 1;
 if (S < G.S1) {
 const e = ease(cl(S / G.S1));
 const s0 = at(0);
