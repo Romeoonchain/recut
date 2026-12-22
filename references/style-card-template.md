@@ -3,6 +3,11 @@
 Sources: <links or file names, one per line>
 Measured with: scripts/analyze.py on <date>
 
+## References and roles
+| Ref | File / library id | Take | Leave |
+|---|---|---|---|
+|  |  |  |  |
+
 ## Format
 - Aspect / resolution / fps:
 - Typical length:
@@ -39,6 +44,14 @@ Measured with: scripts/analyze.py on <date>
 - Music: genre, tempo, level under voice
 - SFX: which events get sound, density per 10 s, hero hit
 - Loudness: <LUFS>, true peak <dB>
+
+## Sound for each move (from breakdown.py, confirmed by ear)
+| Move | Sound type | Peak vs move (ms) | Level (dB) | Kit file |
+|---|---|---|---|---|
+| cut |  |  |  |  |
+| text reveal |  |  |  |  |
+| zoom / scale |  |  |  |  |
+| logo hit (hero) |  |  |  |  |
 
 ## Structure
 - Hook (0 to 2 s):

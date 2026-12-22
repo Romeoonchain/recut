@@ -16,6 +16,11 @@ ffmpeg -i build.mp4 -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \
 3. Loudness readout from `ebur128`.
 4. Run the quality bar in `SKILL.md`.
 
+## Stems and listen-back
+
+- `python3 scripts/stems.py --length final.mp4 --voice vo.wav --cues cues.csv [--music m.mp3] --out work/stems` gives `voice.wav`, `sfx.wav`, `music.wav` and `mix.wav` on the final timeline, with their loudness in `stems.json`. Hand over the stems with the video when the user asks, and always for promos made from a script.
+- `python3 scripts/listen.py final.mp4 --script script.txt --shotlist work/plan/shotlist.json` transcribes the final mix and checks every line is clear (85%+) and in sync (under 0.12 s).
+
 ## Thumbnail
 
 Build from real frames only: cut out the subject (`rembg`), put the hero word in heavy condensed type behind or beside them, take product shots from a sharp frame, add one small brand mark. Dark backgrounds key cleanly. Export JPG under 3 MB.

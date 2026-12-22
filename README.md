@@ -7,6 +7,11 @@ Recut is a skill for Claude that turns it into a video editor. Drop in a video y
 ## What it does
 
 - **Learns any style** from reference videos: cut rhythm, shot lengths, palette, motion, loudness and sound hits, measured, not guessed
+- **Frame-by-frame breakdowns** at 10 fps, with every sound event typed (hit, whoosh, riser, click...) and paired with the move it lands on
+- **A memory:** a library of references, breakdowns, style cards and sound kits that carries over from job to job
+- **Promos from a script:** lines up your script with the voiceover word by word and builds a timed shot list, card by card
+- **Checks itself:** puts its stills next to the reference frames, then listens back to the final mix with Whisper
+- **Stems:** separate voice, effects and music tracks with every delivery
 - **Edits anything:** reels, ads, talking heads, podcasts, launch films, motion explainers, music edits
 - **Captions** in four animated styles: premium two-weight, minimal kinetic, bold pop, clean
 - **Motion design** written as HTML and filmed frame-perfect to 1080p, with transparent overlays
@@ -27,6 +32,8 @@ Recut is a skill for Claude that turns it into a video editor. Drop in a video y
 git clone https://github.com/Romeoonchain/recut.git ~/.claude/skills/recut
 ```
 
+The library lives in `./recut-library` (or `$RECUT_LIBRARY`, or `~/.recut/library`). Keep it in your project so Recut remembers your references and sounds next time.
+
 Requirements: `ffmpeg` and Python 3 with `numpy`, `pillow`, `opencv-python`, `faster-whisper` (transcripts) and `playwright` (motion).
 
 ## Try it
@@ -36,6 +43,8 @@ Requirements: `ffmpeg` and Python 3 with `numpy`, `pillow`, `opencv-python`, `fa
 > "Break down this video and save the style as 'clean-kinetic'."
 
 > "Turn this 10-minute podcast into a 60-second 9:16 short."
+
+> "Ref A for motion, ref B for sound, ref C for the logo ending. Here's my script and voiceover. Build the promo, no back and forth."
 
 ## Scripts
 
@@ -54,6 +63,12 @@ Requirements: `ffmpeg` and Python 3 with `numpy`, `pillow`, `opencv-python`, `fa
 | `build.py` | Assembles the whole edit from one `edit.json`: clips, transitions, moves, overlays, grade, captions, music, effects, master |
 | `qa.py` | Quality gate: PASS / WARN / FAIL on size, loudness, peaks, dead air, black and frozen frames |
 | `thumbnail.py` | Finds the strongest frame and sets a cover title |
+| `breakdown.py` | Frame-by-frame breakdown at 10 fps: every visual change named, every sound typed and paired with its move, spectrogram and timeline |
+| `library.py` | Recut's memory: stores references, breakdowns, style cards and sounds (with licences), searches them, builds sound kits |
+| `shotlist.py` | Script + voiceover to a timed shot list, every card landing on its word, readability checked |
+| `compare.py` | Your stills next to the reference frames, with colour, type size and focus differences flagged |
+| `stems.py` | Voice, effects, music and mix as separate tracks, with levels |
+| `listen.py` | Listens to the final mix with Whisper and checks every line is clear and in sync |
 
 Also inside: four ready-made looks in `styles/`, four motion scenes in `assets/motion/`, and a full example plan in `examples/`.
 

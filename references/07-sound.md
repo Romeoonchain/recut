@@ -23,7 +23,14 @@ Dense premium edits run 10 to 15 cues per 10 s. Minimal kinetic edits run fewer,
 - Pre-lap: start an approaching sound under the end of the previous shot.
 - Leave one quiet beat before the biggest reveal.
 
+## Learn the sound design from a reference
+
+`scripts/breakdown.py ref.mp4 --out work/ref` lists every sound event with its type (hit, sub, whoosh, riser, click, tick, swell, tonal), its level and how many ms its peak sits from the move it lands on. `summary.sound_for_motion` is the measured rule: which sound goes with which kind of move. Use the same type, offset and level for the same kind of move in the new edit, with sounds the user owns (`library.py kit --for cut --out work/kit`). Every text reveal, word pop, typed character, tap, click, send, camera move, transition and logo hit gets its own matched sound.
+
 ## Music
+
+No music unless the user provides it or picks one.
+
 
 - Offer 5 to 10 licensed candidates matching the reference's genre and tempo, with 10-second previews. The user picks.
 - Cut on its beats: `scripts/beats.py song.mp3 --every 2` gives BPM, beats, bar starts, the strongest hits and cut points. Land hero cuts on bar starts and hits, fast runs on every beat.
