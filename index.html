@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unlock Recut · Romeo Onchain</title>
+<meta name="description" content="Paste a post from @Romeo_Onchain, follow him on X, and unlock Recut, the Claude skill that edits while you direct.">
+<meta property="og:title" content="Unlock Recut">
+<meta property="og:description" content="Paste a post from @Romeo_Onchain, follow, and unlock Recut.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E5141F'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E5141F;--ink:#F4EEE6;--soft:#A79E93;--line:#2A2623;--card:#141211;--ok:#2FBF5B}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0B0B0B;color:var(--ink);font-family:'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 50% -5%,rgba(229,20,31,.22),transparent 70%),radial-gradient(40% 30% at 90% 100%,rgba(229,20,31,.08),transparent 70%)}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,32px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;text-decoration:none}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--red);display:grid;place-items:center}
+.handle{font-size:14px;color:var(--soft);text-decoration:none}
+.handle:hover{color:#fff}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 18px 40px}
+.box{width:min(520px,100%)}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+.dots i{width:28px;height:4px;border-radius:9px;background:#2E2925;transition:background .4s,width .4s}
+.dots i.on{background:var(--red);width:44px}
+.dots i.done{background:#6b1015}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,38px);box-shadow:0 40px 100px rgba(0,0,0,.55);overflow:hidden}
+.scr{display:none}
+.scr.show{display:block;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.kick{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:19px;color:var(--soft);margin:0 0 8px}
+.kick b{color:#FF3B45;font-weight:400}
+h1{font-family:'Bricolage Grotesque','Inter Tight',sans-serif;font-weight:800;font-size:clamp(34px,7.5vw,46px);line-height:.98;letter-spacing:-.04em;margin:0 0 12px;text-wrap:balance}
+h1 em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#FF3B45;letter-spacing:-.01em}
+.p{color:#cfc6ba;font-size:16px;line-height:1.5;margin:0 0 22px;text-wrap:pretty}
+.p b{color:#fff;font-weight:600}
+.inp{width:100%;background:#fff;color:#111;border:2px solid transparent;border-radius:16px;padding:16px;font:16px 'Inter Tight',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus{box-shadow:0 0 0 4px rgba(229,20,31,.25)}
+.inp.bad{border-color:#FF4D55;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{font-size:14px;margin:10px 2px 0;min-height:20px;color:var(--soft)}
+.msg.err{color:#FF6B72}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font:600 16px 'Inter Tight',sans-serif;padding:16px 20px;margin-top:16px;cursor:pointer;text-decoration:none;transition:background .2s,transform .15s,opacity .2s;box-shadow:0 14px 34px rgba(229,20,31,.28)}
+.btn:hover{background:#ff2430}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+.post{display:flex;gap:12px;align-items:center;background:#1b1816;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 18px}
+.post .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#E5141F,#7a0a10);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;flex-shrink:0}
+.post b{display:block;font-size:14.5px}
+.post span{font-size:13px;color:var(--soft);word-break:break-all}
+.ok{width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;flex-shrink:0;margin-left:auto}
+.tick{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border:1.5px solid #3a3531;border-radius:16px;cursor:pointer;font-size:15.5px;user-select:none;transition:border-color .25s,background .25s,opacity .25s}
+.tick input{appearance:none;width:24px;height:24px;border-radius:7px;border:2px solid #5a524b;margin:0;flex-shrink:0;display:grid;place-items:center;transition:all .2s;cursor:pointer}
+.tick input:checked{background:var(--ok);border-color:var(--ok)}
+.tick input:checked:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tick.on{border-color:#2f6a40;background:#0f1a12}
+.tick.off{opacity:.4;cursor:not-allowed}.tick.off input{cursor:not-allowed}
+.wait{font-size:13.5px;color:var(--soft);margin:10px 2px 0;min-height:20px}
+.seal{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;margin:4px 0 18px;box-shadow:0 0 0 10px rgba(229,20,31,.12),0 20px 50px rgba(229,20,31,.35);animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.list{list-style:none;margin:0 0 6px;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:15px;color:#ddd4c8;line-height:1.4}
+.list li:first-child{border-top:0}
+.list .n{width:24px;height:24px;border-radius:50%;background:#2a1012;color:#FF5A62;font-size:12.5px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.back{background:none;border:0;color:var(--soft);font:14px 'Inter Tight',sans-serif;cursor:pointer;padding:0;margin-top:16px;text-decoration:underline;text-underline-offset:3px}
+.alt{display:block;text-align:center;margin-top:14px;color:#cfc6ba;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#E5141F}
+.alt:hover{color:#fff}
+.foot{text-align:center;color:#6f675f;font-size:13px;padding:0 0 22px}
+@media (max-width:420px){.card{border-radius:22px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <span class="brand"><span class="mark"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M3 1.6 L11.6 7 L3 12.4 Z" fill="#fff"/></svg></span>Recut</span>
+ <a class="handle" href="https://x.com/Romeo_Onchain" target="_blank" rel="noopener">@Romeo_Onchain</a>
+</header>
+<main>
+ <div class="box">
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="card">
+
+   <section class="scr" id="sc1" aria-labelledby="t1">
+    <p class="kick">Step 1 of 3 <b>·</b> the post</p>
+    <h1 id="t1">Paste the post that <em>brought you here.</em></h1>
+    <p class="p">Copy the link of a post by <b>@Romeo_Onchain</b> on X and paste it below. Posts from other accounts won't count.</p>
+    <input class="inp" id="post" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/Romeo_Onchain/status/…" aria-label="Post link">
+    <p class="msg" id="m1"></p>
+    <button class="btn" id="b1">Check my post</button>
+   </section>
+
+   <section class="scr" id="sc2" aria-labelledby="t2">
+    <p class="kick">Step 2 of 3 <b>·</b> the follow</p>
+    <h1 id="t2">Have you followed <em>Romeo?</em></h1>
+    <div class="post"><span class="av">R</span><span style="min-width:0"><b>Post by @Romeo_Onchain confirmed</b><span id="plink"></span></span><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></div>
+    <p class="p">Follow <b>@Romeo_Onchain</b> on X, then come back to this page and tick the box.</p>
+    <a class="btn" id="fol" href="https://x.com/intent/follow?screen_name=Romeo_Onchain" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @Romeo_Onchain</a>
+    <label class="tick off" id="tk"><input type="checkbox" id="cb" disabled>I followed @Romeo_Onchain</label>
+    <p class="wait" id="w2">Tap follow first, then come back here.</p>
+    <button class="btn" id="b2" disabled>Continue</button>
+    <button class="back" data-go="1">Use a different post</button>
+   </section>
+
+   <section class="scr" id="sc3" aria-labelledby="t3">
+    <div class="seal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg></div>
+    <p class="kick">Step 3 of 3 <b>·</b> unlocked</p>
+    <h1 id="t3">You're in. <em>Recut</em> is yours.</h1>
+    <p class="p">You've got access to Recut, the Claude skill that learns any creator's edit and recuts your clips in it. Claude edits, you direct.</p>
+    <ul class="list">
+     <li><span class="n">1</span>Enter the Recut site and see how it works.</li>
+     <li><span class="n">2</span>You can also join the waitlist with your email.</li>
+     <li><span class="n">3</span>Get the skill and start editing with Claude.</li>
+    </ul>
+    <a class="btn" id="go" href="https://recut.lol" target="_blank" rel="noopener">Enter the site <span aria-hidden="true">→</span></a>
+    <a class="alt" href="https://recut.lol/#waitlist" target="_blank" rel="noopener">You can also join the waitlist</a>
+   </section>
+
+  </div>
+ </div>
+</main>
+<p class="foot">Recut · by @Romeo_Onchain</p>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), KEY='unlockRecut';
+let st={}; try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const dots=[...document.querySelectorAll('.dots i')];
+const show=n=>{
+ for(let i=1;i<=3;i++) $('sc'+i).classList.toggle('show',i===n);
+ dots.forEach((d,i)=>{d.classList.toggle('on',i===n-1);d.classList.toggle('done',i<n-1)});
+ st.step=n; save(); scrollTo({top:0,behavior:'smooth'});
+};
+const RX=/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/romeo_onchain\/status(?:es)?\/(\d{5,25})/i;
+const check=()=>{
+ const inp=$('post'), v=inp.value.trim(), m1=$('m1');
+ inp.classList.remove('bad'); void inp.offsetWidth;
+ if(!v){ m1.textContent='Paste the link to one of my posts first.'; m1.className='msg err'; inp.classList.add('bad'); return; }
+ if(!RX.test(v)){
+  const other=v.match(/(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status/i);
+  m1.textContent= other ? 'That post is by @'+other[1]+'. Paste a post by @Romeo_Onchain.' : "That isn't a link to a post on X. It should look like x.com/Romeo_Onchain/status/…";
+  m1.className='msg err'; inp.classList.add('bad'); return;
+ }
+ st.post=v.split('?')[0].replace(/^(?!https?:\/\/)/,'https://'); save();
+ $('plink').textContent=st.post.replace(/^https?:\/\/(www\.)?/,''); m1.textContent=''; show(2);
+};
+$('b1').onclick=check;
+$('post').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+$('post').addEventListener('paste',()=>setTimeout(()=>{ if(RX.test($('post').value.trim())) check() },40));
+const enable=()=>{ $('tk').classList.remove('off'); $('cb').disabled=false; if(!st.followed) $('w2').textContent='Welcome back. Tick the box once you have followed.'; };
+let left=0;
+$('fol').addEventListener('click',()=>{ left=Date.now(); st.clicked=1; save(); $('w2').textContent='Follow on X, then come back here.'; setTimeout(()=>{ if(document.visibilityState==='visible') enable() },4000) });
+const back=()=>{ if(left && Date.now()-left>1200) enable() };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) back() });
+addEventListener('focus',back);
+$('cb').addEventListener('change',e=>{ const on=e.target.checked; $('tk').classList.toggle('on',on); $('b2').disabled=!on; st.followed=on; save(); $('w2').textContent= on?'Nice, thanks for the follow.':'Tick the box once you have followed.' });
+$('b2').onclick=()=>{ if(st.followed) show(3) };
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
+if(st.post){ $('post').value=st.post; $('plink').textContent=st.post.replace(/^https?:\/\/(www\.)?/,'') }
+if(st.clicked) enable();
+if(st.followed){ $('cb').checked=true; $('tk').classList.add('on'); $('b2').disabled=false; $('w2').textContent='Nice, thanks for the follow.' }
+show(st.post ? (st.followed && st.step===3 ? 3 : 2) : 1);
+})();
+</script>
+</body>
+</html>
